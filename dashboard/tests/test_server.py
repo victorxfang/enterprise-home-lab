@@ -52,6 +52,7 @@ class ConfigTests(unittest.TestCase):
     def test_example_config_loads_services_by_vmid(self):
         cfg = server.load_config(DASHBOARD / "config.example.json")
         self.assertEqual(cfg["port"], 8099)
+        self.assertEqual(cfg["name"], "Home Lab")
         self.assertEqual(cfg["services"][101], [("Minecraft", "10.0.10.27", 25565)])
 
 
@@ -83,7 +84,9 @@ class HttpTests(unittest.TestCase):
 
     def test_stats_and_page(self):
         with urllib.request.urlopen(self.base + "/api/stats") as r:
-            self.assertEqual(json.loads(r.read())["node"], server.NODE)
+            stats = json.loads(r.read())
+            self.assertEqual(stats["node"], server.NODE)
+            self.assertEqual(stats["name"], "Home Lab")
         with urllib.request.urlopen(self.base + "/") as r:
             self.assertIn(b"<html", r.read())
 

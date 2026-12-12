@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pve · server dashboard</title>
+<title>Server dashboard</title>
 <style>
   :root {
     color-scheme: dark;
@@ -95,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1 id="host">pve</h1>
+  <h1 id="host"></h1>
   <div class="meta">
     <span>Up <b id="uptime" class="num">–</b></span>
     <span id="ver">–</span>
@@ -211,7 +211,8 @@ function tempRow(label, v, th) {
 
 function render(d) {
   const f = d.fast || {}, m = d.medium || {}, s = d.slow || {}, t = f.temps || {}, p = f.power || {}, mem = f.mem || {};
-  $('host').textContent = d.node;
+  $('host').textContent = d.name;
+  document.title = `${d.name} · server dashboard`;
   $('uptime').textContent = fmtDur(f.uptime);
   $('ver').textContent = s.pve_version ? `Proxmox VE ${s.pve_version}` : '';
   $('lan').textContent = s.lan_ip || '–';

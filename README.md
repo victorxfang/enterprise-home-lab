@@ -75,6 +75,10 @@ Containers instead of full VMs keep the memory overhead low enough to run all of
 
 ## Monitoring dashboard
 
+![Live dashboard on the lab host: host metrics, temperatures, storage health, power, and per-container status](docs/images/dashboard.png)
+
+*Captured from the running host. LAN and Tailscale identifiers are masked.*
+
 `dashboard/` is a dependency-free Python service that I wrote to watch the host. It runs as a systemd unit and is shown full-screen on the laptop's built-in display through a Wayland kiosk (cage + Chromium), so the server doubles as its own status panel.
 
 **It reports:** CPU load, frequency and temperatures, memory and swap, fan speeds, battery and AC state, bridge throughput, every guest's CPU/RAM/disk with TCP checks on its service ports, storage and thin-pool usage, NVMe SMART health and wear, pending updates, last backup result and Tailscale status.
@@ -82,7 +86,7 @@ Containers instead of full VMs keep the memory overhead low enough to run all of
 **How it works:**
 
 - Three collector threads poll at different rates: 2 s for live metrics from `/proc` and `/sys`, 10 s for guest and storage data from the Proxmox API (`pvesh`), and 10 min for SMART, updates and backups. The web page only reads a cached snapshot, so many viewers cost nothing extra.
-- Host addresses, service checks and the API token live in a gitignored `config.json`. Only [`config.example.json`](dashboard/config.example.json) is committed, and CI fails if a private LAN address is ever committed.
+- The display name, host addresses, service checks and the API token live in a gitignored `config.json`. Only [`config.example.json`](dashboard/config.example.json) is committed, and CI fails if a private LAN address is ever committed.
 - The only state-changing endpoint turns the laptop screen on or off (`POST /api/display/on|off`). It is open to loopback, for the kiosk and the `pve-screen` CLI. Remote callers must send the token in `X-Auth-Token`, which is compared in constant time, and the page asks for it once.
 - Failures are logged to journald instead of being silently swallowed. Missing sensors are tolerated, so the dashboard degrades gracefully on other hardware.
 

@@ -16,6 +16,7 @@ def load_config(path):
     services = {int(vmid): [(s["label"], s["host"], int(s["port"])) for s in items]
                 for vmid, items in cfg.get("services", {}).items()}
     return {
+        "name": cfg.get("name") or NODE,
         "bind": cfg.get("bind", "0.0.0.0"), "port": int(cfg.get("port", 8099)),
         "nic": cfg.get("nic", "vmbr0"), "token": cfg.get("token", ""), "services": services,
     }
@@ -316,7 +317,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/api/stats"):
             with lock:
-                body = json.dumps({"node": NODE, "display_on": display_on(), **state}).encode()
+                body = json.dumps({"node": NODE, "name": CONFIG["name"], "display_on": display_on(), **state}).encode()
             ctype = "application/json"
         elif self.path in ("/", "/index.html"):
             with open(os.path.join(HERE, "index.html"), "rb") as f:
