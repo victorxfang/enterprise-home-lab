@@ -1,0 +1,23 @@
+[Unit]
+Description=Show the dashboard full-screen on the laptop's built-in screen
+After=pve-dashboard.service systemd-user-sessions.service
+Wants=pve-dashboard.service
+Conflicts=getty@tty1.service
+
+[Service]
+User=kiosk
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland
+ExecCondition=/bin/sh -c 'test "$(cat /var/lib/pve-dashboard/display 2>/dev/null)" != off'
+ExecStartPre=/bin/sh -c 'for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:8099/ && exit 0; sleep 1; done'
+ExecStart=/usr/bin/cage -d -s -- /usr/bin/chromium --kiosk --incognito --no-first-run --noerrdialogs --disable-infobars --disable-features=Translate --password-store=basic --ozone-platform=wayland --check-for-update-interval=31536000 http://127.0.0.1:8099/
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

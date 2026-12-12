@@ -1,0 +1,12 @@
+[Unit]
+Description=Proxmox host dashboard (read-only, port 8099)
+After=network-online.target pve-cluster.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/pve-dashboard/server.py
+Restart=always
+RestartSec=3
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

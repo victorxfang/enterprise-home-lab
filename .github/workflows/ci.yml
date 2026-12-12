@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]   # system python on Proxmox VE 8 and 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit and HTTP tests
+        run: python -m unittest discover -s dashboard/tests -v
+      - name: Shell scripts parse
+        run: sh -n dashboard/deploy.sh && sh -n dashboard/pve-screen
+      - name: No private LAN addresses committed
+        run: "! git grep -nE '192\.168\.[0-9]+\.[0-9]+' -- . ':!.github'"

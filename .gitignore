@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+# real host addresses and the API token stay local
+dashboard/config.json
